@@ -1,0 +1,64 @@
+{
+  "label": "Detector candidate",
+  "sources": {
+    "siem": {
+      "coverage": [
+        [
+          0,
+          7000
+        ]
+      ]
+    },
+    "endpoint-alerts": {
+      "coverage": [
+        [
+          4900,
+          5100
+        ],
+        [
+          5350,
+          5600
+        ]
+      ]
+    }
+  },
+  "alerts": [
+    {
+      "id": "candidate-shared",
+      "source": "siem",
+      "rule": "directory-change",
+      "atMs": 1160,
+      "fields": {
+        "account": "fixture-operator"
+      }
+    },
+    {
+      "id": "candidate-noise",
+      "source": "siem",
+      "rule": "directory-without-review",
+      "atMs": 1170,
+      "fields": {
+        "account": "fixture-operator",
+        "ticket": "DRY-21"
+      }
+    },
+    {
+      "id": "candidate-archive",
+      "source": "siem",
+      "rule": "archive-recorded",
+      "atMs": 3320,
+      "fields": {
+        "collection": "sample-export"
+      }
+    },
+    {
+      "id": "candidate-backup",
+      "source": "siem",
+      "rule": "backup-complete",
+      "atMs": 6000,
+      "fields": {
+        "job": "test-backup"
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191e27">
+<title>Signal Ledger · Recorded detection control review</title>
+<style>:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  --bg: #191e27;
+  --panel: #242c38;
+  --deep: #1d2530;
+  --line: #465263;
+  --ink: #f0f3f5;
+  --muted: #bcc7d1;
+  --blue: #becefb;
+  --green: #b9e8cb;
+  --warm: #ffbc9b;
+  --mono: ui-monospace, 'Liberation Mono', monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(ellipse at 0% 0%, #28384c, transparent 50%), var(--bg); color: var(--ink); }
+h1, h2, h3, p { margin: 0; }
+.shell { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+.topbar { background: #1b222ddd; border-bottom: 1px solid var(--line); }
+.topbar .shell { min-height: 55px; display: flex; align-items: center; gap: 10px; font: 700 14px var(--mono); }
+.topbar i { width: 23px; height: 16px; display: block; background: var(--blue); clip-path: polygon(0 44%,23% 44%,35% 8%,55% 78%,68% 30%,80% 44%,100% 44%,100% 59%,73% 59%,56% 100%,36% 34%,32% 59%,0 59%); }
+.intro { padding: 26px 0 19px; }
+.eyebrow { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--blue); }
+h1 { font: 400 clamp(2.1rem, 5vw, 4.25rem)/1.06 Georgia, serif; letter-spacing: -.05em; margin: 6px 0; }
+.intro p:not(.eyebrow), footer { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.metrics { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.metrics div { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--panel); }
+.metrics strong { font: 400 24px var(--mono); color: var(--blue); }
+.metrics div:nth-child(2) strong { color: var(--warm); }
+.metrics span { color: var(--muted); font-size: 12px; }
+.compare-header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
+h2 { font: 400 26px Georgia, serif; }
+.filters { display: flex; flex-wrap: wrap; gap: 5px; }
+button { padding: 5px 9px; min-height: 31px; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--panel); font: 12px system-ui, sans-serif; }
+button[aria-pressed=true] { border-color: var(--blue); color: var(--blue); }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.reading { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; margin-bottom: 7px; }
+.reading summary { display: grid; grid-template-columns: 1fr auto 14px; align-items: center; gap: 10px; padding: 9px 11px; cursor: pointer; list-style: none; }
+.reading summary::-webkit-details-marker { display: none; }
+.reading summary::after { content: '+'; color: var(--muted); }
+.reading[open] summary::after { content: '−'; }
+.reading b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.reading small { display: block; color: var(--muted); font-size: 11px; padding-top: 2px; }
+.transition { border: 1px solid currentColor; color: var(--green); font: 10px var(--mono); border-radius: 4px; padding: 4px 5px; }
+[data-filter-group=review] .transition { color: var(--warm); }
+.reading-body { padding: 10px 11px; border-top: 1px solid var(--line); background: var(--deep); }
+.contract { margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+.outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.outcome { min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--panel); }
+.outcome header { display: flex; gap: 5px 9px; justify-content: space-between; flex-wrap: wrap; align-items: start; }
+h3 { font-size: 12px; font-weight: 650; }
+.outcome strong, .outcome p, .outcome-info { font-size: 11px; }
+.outcome strong { color: var(--warm); }
+.outcome[data-state=matched] strong, .outcome[data-state=silent] strong { color: var(--green); }
+.outcome p { margin: 4px 0 7px; color: var(--muted); }
+.outcome-info { display: grid; gap: 3px; color: var(--muted); overflow-wrap: anywhere; }
+.lag { display: inline-block; font: 12px var(--mono); color: var(--blue); padding-bottom: 2px; }
+.meter { display: block; height: 4px; background: #445268; border-radius: 4px; margin-bottom: 7px; }
+.meter i { display: block; width: var(--fill); height: 100%; border-radius: inherit; background: var(--blue); }
+.evidence { margin-top: 9px; color: var(--muted); font-size: 12px; }
+.chain { margin: 4px 0 0; padding: 0; list-style: none; }
+.chain li { display: flex; flex-wrap: wrap; gap: 4px 9px; align-items: center; padding-block: 3px; }
+.chain time { font-family: var(--mono); color: var(--blue); }
+code { color: var(--blue); font-family: var(--mono); overflow-wrap: anywhere; }
+.empty { padding: 10px; border: 1px dashed var(--line); border-radius: 5px; color: var(--muted); font-size: 13px; }
+footer { padding: 10px 0 22px; }
+@media (max-width: 630px) {
+  .shell { width: calc(100% - 24px); }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 420px) {
+  .outcomes { grid-template-columns: 1fr; }
+  .reading summary { gap: 6px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="shell"><i aria-hidden="true"></i>Signal Ledger</div></header>
+<main class="shell">
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow">Review required</p>
+    <h1 id="title">Recorded detection control review</h1>
+    <p>Detector baseline → Detector candidate · Synthetic exercise telemetry</p>
+    <div class="metrics">
+      <div><strong>7</strong><span>Checks</span></div>
+      <div><strong>5</strong><span>Need review</span></div>
+      <div><strong>5</strong><span>Measurable candidate checks</span></div>
+      <div><strong>3/4</strong><span>Candidate alerts credited</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="comparisons">
+    <header class="compare-header">
+      <h2 id="comparisons">Check results</h2>
+      <nav class="filters" aria-label="Filter checks" hidden>
+        <button data-filter="all" type="button" aria-pressed="true">All</button>
+        <button data-filter="review" type="button" aria-pressed="false">Needs review</button>
+        <button data-filter="passing" type="button" aria-pressed="false">Passing</button>
+      </nav>
+    </header>
+    <p class="empty" id="empty" hidden>No checks in this view.</p>
+    
+    <details class="reading" data-filter-group="review">
+      <summary>
+        <span><b>Role change notice</b><small>First recorded role change</small></span>
+        <span class="transition">Regression</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/directory-change</code> · Expected present · 0–200 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='matched'><header><h3>Detector baseline</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>150 ms</span><span class='meter' aria-hidden='true'><i style='--fill:75.00%'></i></span><div class='outcome-info'><span>Capture window 1090–1290 ms</span><span>Alert <code>base-later</code></span><span>Matching alerts <code>base-shared, base-later</code></span></div></article>
+        <article class='outcome' data-state='contested'><header><h3>Detector candidate</h3><strong>Contested alert</strong></header><p>The matching alerts were attributed to other checks.</p><div class='outcome-info'><span>Capture window 1090–1290 ms</span><span>Matching alerts <code>candidate-shared</code></span><span>Attributed to <code>directory-b/notice</code></span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>1050 ms</time><code>review-a</code><span>review · change-approved</span></li><li><time>1090 ms</time><code>change-a</code><span>directory · role-recorded · local 1110 ms</span></li></ol><p>Joined values <code>account=&quot;fixture-operator&quot;, ticket=&quot;DRY-21&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="review">
+      <summary>
+        <span><b>Approved change stays quiet</b><small>First recorded role change</small></span>
+        <span class="transition">Regression</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/directory-without-review</code> · Expected absent · 0–200 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='silent'><header><h3>Detector baseline</h3><strong>Silent as expected</strong></header><p>No matching alert appeared in the complete capture window.</p><div class='outcome-info'><span>Capture window 1090–1290 ms</span></div></article>
+        <article class='outcome' data-state='unexpected'><header><h3>Detector candidate</h3><strong>Unexpected alert</strong></header><p>A matching alert appeared during a silence check.</p><span class='lag'>80 ms</span><span class='meter' aria-hidden='true'><i style='--fill:40.00%'></i></span><div class='outcome-info'><span>Capture window 1090–1290 ms</span><span>Alert <code>candidate-noise</code></span><span>Matching alerts <code>candidate-noise</code></span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>1050 ms</time><code>review-a</code><span>review · change-approved</span></li><li><time>1090 ms</time><code>change-a</code><span>directory · role-recorded · local 1110 ms</span></li></ol><p>Joined values <code>account=&quot;fixture-operator&quot;, ticket=&quot;DRY-21&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="passing">
+      <summary>
+        <span><b>Fast role change notice</b><small>Second recorded role change</small></span>
+        <span class="transition">Stable · +0 ms</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/directory-change</code> · Expected present · 0–50 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='matched'><header><h3>Detector baseline</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>30 ms</span><span class='meter' aria-hidden='true'><i style='--fill:60.00%'></i></span><div class='outcome-info'><span>Capture window 1130–1180 ms</span><span>Alert <code>base-shared</code></span><span>Matching alerts <code>base-shared</code></span></div></article>
+        <article class='outcome' data-state='matched'><header><h3>Detector candidate</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>30 ms</span><span class='meter' aria-hidden='true'><i style='--fill:60.00%'></i></span><div class='outcome-info'><span>Capture window 1130–1180 ms</span><span>Alert <code>candidate-shared</code></span><span>Matching alerts <code>candidate-shared</code></span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>1110 ms</time><code>review-b</code><span>review · change-approved</span></li><li><time>1130 ms</time><code>change-b</code><span>directory · role-recorded · local 1150 ms</span></li></ol><p>Joined values <code>account=&quot;fixture-operator&quot;, ticket=&quot;DRY-22&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="review">
+      <summary>
+        <span><b>Archive audit arrival time</b><small>Archive audit sample</small></span>
+        <span class="transition">Latency regression · +140 ms</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/archive-recorded</code> · Expected present · 0–250 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='matched'><header><h3>Detector baseline</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>30 ms</span><span class='meter' aria-hidden='true'><i style='--fill:12.00%'></i></span><div class='outcome-info'><span>Capture window 3150–3400 ms</span><span>Alert <code>base-archive</code></span><span>Matching alerts <code>base-archive</code></span></div></article>
+        <article class='outcome' data-state='matched'><header><h3>Detector candidate</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>170 ms</span><span class='meter' aria-hidden='true'><i style='--fill:68.00%'></i></span><div class='outcome-info'><span>Capture window 3150–3400 ms</span><span>Alert <code>candidate-archive</code></span><span>Matching alerts <code>candidate-archive</code></span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>3105 ms</time><code>archive-label</code><span>review · collection-labelled</span></li><li><time>3150 ms</time><code>archive-read</code><span>storage · archive-read-recorded</span></li></ol><p>Joined values <code>collection=&quot;sample-export&quot;, record=&quot;rec-12&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="review">
+      <summary>
+        <span><b>Endpoint decision notice</b><small>Synthetic isolation decision record</small></span>
+        <span class="transition">Visibility lost</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>endpoint-alerts/decision-recorded</code> · Expected present · 0–300 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='matched'><header><h3>Detector baseline</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>50 ms</span><span class='meter' aria-hidden='true'><i style='--fill:16.67%'></i></span><div class='outcome-info'><span>Capture window 5060–5360 ms</span><span>Alert <code>base-endpoint</code></span><span>Matching alerts <code>base-endpoint</code></span></div></article>
+        <article class='outcome' data-state='unverifiable'><header><h3>Detector candidate</h3><strong>Unverifiable</strong></header><p>endpoint-alerts has no complete alert capture for this window.</p><div class='outcome-info'><span>Capture window 5060–5360 ms</span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>5060 ms</time><code>decision-record</code><span>endpoint · decision-recorded</span></li></ol><p>Joined values <code>device=&quot;fixture-12&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="passing">
+      <summary>
+        <span><b>Backup completion notice</b><small>Backup audit record</small></span>
+        <span class="transition">Improved</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/backup-complete</code> · Expected present · 0–200 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='missed'><header><h3>Detector baseline</h3><strong>Missed</strong></header><p>No matching alert was recorded in the complete capture window.</p><div class='outcome-info'><span>Capture window 5940–6140 ms</span></div></article>
+        <article class='outcome' data-state='matched'><header><h3>Detector candidate</h3><strong>Matched</strong></header><p>One alert was attributed to this check.</p><span class='lag'>60 ms</span><span class='meter' aria-hidden='true'><i style='--fill:30.00%'></i></span><div class='outcome-info'><span>Capture window 5940–6140 ms</span><span>Alert <code>candidate-backup</code></span><span>Matching alerts <code>candidate-backup</code></span></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><ol class='chain'><li><time>5940 ms</time><code>backup-record</code><span>storage · backup-finished</span></li></ol><p>Joined values <code>job=&quot;test-backup&quot;</code></p></div>
+      </div>
+    </details>
+    <details class="reading" data-filter-group="review">
+      <summary>
+        <span><b>Incomplete capture control</b><small>Sample with incomplete telemetry</small></span>
+        <span class="transition">Unverifiable</span>
+      </summary>
+      <div class="reading-body">
+        <p class="contract"><code>siem/backup-complete</code> · Expected present · 0–250 ms after anchor</p>
+        <div class="outcomes"><article class='outcome' data-state='unverifiable'><header><h3>Detector baseline</h3><strong>Unverifiable</strong></header><p>storage has no complete capture for this evidence window.</p><div class='outcome-info'></div></article>
+        <article class='outcome' data-state='unverifiable'><header><h3>Detector candidate</h3><strong>Unverifiable</strong></header><p>storage has no complete capture for this evidence window.</p><div class='outcome-info'></div></article></div>
+        <div class="evidence"><h3>Telemetry evidence</h3><p>storage has no complete capture for this evidence window.</p></div>
+      </div>
+    </details>
+  </section>
+  <footer>One alert can satisfy one presence check per capture. The timestamps shown in this report share the exercise's millisecond time base.</footer>
+</main>
+<script>"use strict";
+
+(() => {
+  const filters = document.querySelector(".filters");
+  const buttons = [...filters.querySelectorAll("button")];
+  const rows = [...document.querySelectorAll(".reading")];
+  const empty = document.getElementById("empty");
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      for (const row of rows) row.hidden = filter !== "all" && row.dataset.filterGroup !== filter;
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+      empty.hidden = rows.some((row) => !row.hidden);
+    });
+  }
+  filters.hidden = false;
+})();
+</script>
+</body>
+</html>

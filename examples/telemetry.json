@@ -1,0 +1,118 @@
+{
+  "label": "Synthetic exercise telemetry",
+  "sources": {
+    "review": {
+      "coverage": [
+        [
+          0,
+          7000
+        ]
+      ]
+    },
+    "directory": {
+      "offsetMs": -20,
+      "coverage": [
+        [
+          20,
+          7020
+        ]
+      ]
+    },
+    "storage": {
+      "coverage": [
+        [
+          0,
+          6200
+        ]
+      ]
+    },
+    "endpoint": {
+      "coverage": [
+        [
+          4900,
+          5600
+        ]
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "review-a",
+      "source": "review",
+      "kind": "change-approved",
+      "atMs": 1050,
+      "fields": {
+        "account": "fixture-operator",
+        "ticket": "DRY-21"
+      }
+    },
+    {
+      "id": "change-a",
+      "source": "directory",
+      "kind": "role-recorded",
+      "atMs": 1110,
+      "fields": {
+        "account": "fixture-operator",
+        "ticket": "DRY-21"
+      }
+    },
+    {
+      "id": "review-b",
+      "source": "review",
+      "kind": "change-approved",
+      "atMs": 1110,
+      "fields": {
+        "account": "fixture-operator",
+        "ticket": "DRY-22"
+      }
+    },
+    {
+      "id": "change-b",
+      "source": "directory",
+      "kind": "role-recorded",
+      "atMs": 1150,
+      "fields": {
+        "account": "fixture-operator",
+        "ticket": "DRY-22"
+      }
+    },
+    {
+      "id": "archive-label",
+      "source": "review",
+      "kind": "collection-labelled",
+      "atMs": 3105,
+      "fields": {
+        "collection": "sample-export",
+        "record": "rec-12"
+      }
+    },
+    {
+      "id": "archive-read",
+      "source": "storage",
+      "kind": "archive-read-recorded",
+      "atMs": 3150,
+      "fields": {
+        "record": "rec-12"
+      }
+    },
+    {
+      "id": "decision-record",
+      "source": "endpoint",
+      "kind": "decision-recorded",
+      "atMs": 5060,
+      "fields": {
+        "device": "fixture-12",
+        "mode": "dry-run"
+      }
+    },
+    {
+      "id": "backup-record",
+      "source": "storage",
+      "kind": "backup-finished",
+      "atMs": 5940,
+      "fields": {
+        "job": "test-backup"
+      }
+    }
+  ]
+}

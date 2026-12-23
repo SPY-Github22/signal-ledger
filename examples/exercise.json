@@ -1,0 +1,308 @@
+{
+  "title": "Recorded detection control review",
+  "cases": [
+    {
+      "id": "directory-a",
+      "title": "First recorded role change",
+      "window": [
+        1020,
+        1100
+      ],
+      "context": {
+        "account": "fixture-operator"
+      },
+      "evidence": [
+        {
+          "source": "review",
+          "kind": "change-approved",
+          "where": {
+            "account": {
+              "ref": "account"
+            }
+          },
+          "bind": {
+            "ticket": "ticket"
+          }
+        },
+        {
+          "source": "directory",
+          "kind": "role-recorded",
+          "where": {
+            "account": {
+              "ref": "account"
+            },
+            "ticket": {
+              "ref": "ticket"
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "notice",
+          "title": "Role change notice",
+          "stream": "siem",
+          "rule": "directory-change",
+          "expect": "present",
+          "delayMs": [
+            0,
+            200
+          ],
+          "where": {
+            "account": {
+              "ref": "account"
+            }
+          }
+        },
+        {
+          "id": "quiet",
+          "title": "Approved change stays quiet",
+          "stream": "siem",
+          "rule": "directory-without-review",
+          "expect": "absent",
+          "delayMs": [
+            0,
+            200
+          ],
+          "where": {
+            "account": {
+              "ref": "account"
+            },
+            "ticket": {
+              "ref": "ticket"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "directory-b",
+      "title": "Second recorded role change",
+      "window": [
+        1101,
+        1140
+      ],
+      "context": {
+        "account": "fixture-operator"
+      },
+      "evidence": [
+        {
+          "source": "review",
+          "kind": "change-approved",
+          "where": {
+            "account": {
+              "ref": "account"
+            }
+          },
+          "bind": {
+            "ticket": "ticket"
+          }
+        },
+        {
+          "source": "directory",
+          "kind": "role-recorded",
+          "where": {
+            "account": {
+              "ref": "account"
+            },
+            "ticket": {
+              "ref": "ticket"
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "notice",
+          "title": "Fast role change notice",
+          "stream": "siem",
+          "rule": "directory-change",
+          "expect": "present",
+          "delayMs": [
+            0,
+            50
+          ],
+          "where": {
+            "account": {
+              "ref": "account"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "title": "Archive audit sample",
+      "window": [
+        3090,
+        3180
+      ],
+      "context": {
+        "collection": "sample-export"
+      },
+      "evidence": [
+        {
+          "source": "review",
+          "kind": "collection-labelled",
+          "where": {
+            "collection": {
+              "ref": "collection"
+            }
+          },
+          "bind": {
+            "record": "record"
+          }
+        },
+        {
+          "source": "storage",
+          "kind": "archive-read-recorded",
+          "where": {
+            "record": {
+              "ref": "record"
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "freshness",
+          "title": "Archive audit arrival time",
+          "stream": "siem",
+          "rule": "archive-recorded",
+          "expect": "present",
+          "delayMs": [
+            0,
+            250
+          ],
+          "where": {
+            "collection": {
+              "ref": "collection"
+            }
+          },
+          "maxLatencyIncreaseMs": 80
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "Synthetic isolation decision record",
+      "window": [
+        5030,
+        5070
+      ],
+      "context": {
+        "device": "fixture-12"
+      },
+      "evidence": [
+        {
+          "source": "endpoint",
+          "kind": "decision-recorded",
+          "where": {
+            "device": {
+              "ref": "device"
+            },
+            "mode": "dry-run"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "notice",
+          "title": "Endpoint decision notice",
+          "stream": "endpoint-alerts",
+          "rule": "decision-recorded",
+          "expect": "present",
+          "delayMs": [
+            0,
+            300
+          ],
+          "where": {
+            "device": {
+              "ref": "device"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "title": "Backup audit record",
+      "window": [
+        5890,
+        5970
+      ],
+      "context": {
+        "job": "test-backup"
+      },
+      "evidence": [
+        {
+          "source": "storage",
+          "kind": "backup-finished",
+          "where": {
+            "job": {
+              "ref": "job"
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "notice",
+          "title": "Backup completion notice",
+          "stream": "siem",
+          "rule": "backup-complete",
+          "expect": "present",
+          "delayMs": [
+            0,
+            200
+          ],
+          "where": {
+            "job": {
+              "ref": "job"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Sample with incomplete telemetry",
+      "window": [
+        6500,
+        6670
+      ],
+      "context": {
+        "job": "fixture-incomplete"
+      },
+      "evidence": [
+        {
+          "source": "storage",
+          "kind": "backup-finished",
+          "where": {
+            "job": {
+              "ref": "job"
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "id": "notice",
+          "title": "Incomplete capture control",
+          "stream": "siem",
+          "rule": "backup-complete",
+          "expect": "present",
+          "delayMs": [
+            0,
+            250
+          ],
+          "where": {
+            "job": {
+              "ref": "job"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

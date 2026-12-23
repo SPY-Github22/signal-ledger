@@ -1,0 +1,59 @@
+{
+  "label": "Detector baseline",
+  "sources": {
+    "siem": {
+      "coverage": [
+        [
+          0,
+          7000
+        ]
+      ]
+    },
+    "endpoint-alerts": {
+      "coverage": [
+        [
+          4900,
+          5600
+        ]
+      ]
+    }
+  },
+  "alerts": [
+    {
+      "id": "base-shared",
+      "source": "siem",
+      "rule": "directory-change",
+      "atMs": 1160,
+      "fields": {
+        "account": "fixture-operator"
+      }
+    },
+    {
+      "id": "base-later",
+      "source": "siem",
+      "rule": "directory-change",
+      "atMs": 1240,
+      "fields": {
+        "account": "fixture-operator"
+      }
+    },
+    {
+      "id": "base-archive",
+      "source": "siem",
+      "rule": "archive-recorded",
+      "atMs": 3180,
+      "fields": {
+        "collection": "sample-export"
+      }
+    },
+    {
+      "id": "base-endpoint",
+      "source": "endpoint-alerts",
+      "rule": "decision-recorded",
+      "atMs": 5110,
+      "fields": {
+        "device": "fixture-12"
+      }
+    }
+  ]
+}
